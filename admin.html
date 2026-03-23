@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Update Bihar</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; }
+
+        /* LOGIN */
+        .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+        .login-box { background: white; border-radius: 20px; padding: 40px; width: 380px; max-width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .login-logo { text-align: center; margin-bottom: 28px; }
+        .login-logo .logo-icon { background: #4f46e5; color: white; font-weight: bold; font-size: 22px; width: 56px; height: 56px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .login-logo h2 { font-size: 20px; color: #1a1a2e; }
+        .login-logo p { font-size: 13px; color: #888; margin-top: 4px; }
+        .error-msg { color: #ef4444; font-size: 13px; margin-top: 10px; text-align: center; }
+
+        /* FORMS */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #e0e0e8; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #4f46e5; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        /* BUTTONS */
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: #4f46e5; color: white; }
+        .btn-primary:hover { background: #3730a3; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-edit { background: #f59e0b; color: white; }
+        .btn-edit:hover { background: #d97706; }
+        .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+        .btn-block { width: 100%; }
+
+        /* DASHBOARD LAYOUT */
+        .dashboard { display: none; min-height: 100vh; }
+        .sidebar { width: 240px; background: #1a1a2e; position: fixed; top: 0; left: 0; height: 100vh; padding: 24px 0; display: flex; flex-direction: column; z-index: 50; }
+        .sidebar-brand { padding: 0 20px 24px; border-bottom: 1px solid #2d2d4e; display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand .logo { background: #4f46e5; color: white; font-weight: bold; font-size: 14px; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .sidebar-brand span { color: white; font-weight: 700; font-size: 16px; }
+        .sidebar-nav { padding: 16px 12px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: #9ca3af; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; margin-bottom: 4px; text-decoration: none; }
+        .nav-item:hover, .nav-item.active { background: #4f46e5; color: white; }
+        .nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+        .sidebar-footer { padding: 16px 12px; border-top: 1px solid #2d2d4e; }
+        .admin-info { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 4px; }
+        .admin-avatar { background: #4f46e5; color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; flex-shrink: 0; }
+        .admin-name { color: #e5e7eb; font-size: 13px; font-weight: 600; }
+        .admin-role { color: #6b7280; font-size: 11px; }
+        .logout-btn { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 8px; color: #ef4444; cursor: pointer; font-size: 13px; font-weight: 500; transition: background 0.2s; }
+        .logout-btn:hover { background: rgba(239,68,68,0.1); }
+
+        .main-content { margin-left: 240px; padding: 28px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+        .page-header p { font-size: 14px; color: #888; margin-top: 4px; }
+
+        /* STATS */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+        @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+        .stat-card { background: white; border-radius: 14px; padding: 20px; border: 1.5px solid #e8e8f0; }
+        .stat-icon { font-size: 28px; margin-bottom: 10px; }
+        .stat-num { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+        .stat-label { font-size: 13px; color: #888; margin-top: 4px; }
+
+        /* TABLE */
+        .table-card { background: white; border-radius: 14px; border: 1.5px solid #e8e8f0; overflow: hidden; }
+        .table-card-header { padding: 16px 20px; border-bottom: 1px solid #f0f0f5; display: flex; justify-content: space-between; align-items: center; }
+        .table-card-header h3 { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f8ff; padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 13px 16px; border-bottom: 1px solid #f0f0f5; font-size: 14px; color: #333; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8f8ff; }
+        .td-actions { display: flex; gap: 6px; }
+
+        /* BADGES */
+        .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; }
+        .badge-new { background: #dcfce7; color: #16a34a; }
+        .badge-hot { background: #fee2e2; color: #dc2626; }
+        .badge-update { background: #fef9c3; color: #ca8a04; }
+
+        /* FORM CARD */
+        .form-card { background: white; border-radius: 14px; border: 1.5px solid #e8e8f0; padding: 24px; margin-bottom: 24px; }
+        .form-card h3 { font-size: 16px; font-weight: 600; color: #1a1a2e; margin-bottom: 20px; }
+
+        /* SEARCH */
+        .search-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .search-bar input { flex: 1; min-width: 180px; padding: 9px 14px; border: 1.5px solid #e0e0e8; border-radius: 8px; font-size: 14px; outline: none; }
+        .search-bar input:focus { border-color: #4f46e5; }
+        .search-bar select { padding: 9px 12px; border: 1.5px solid #e0e0e8; border-radius: 8px; font-size: 14px; outline: none; }
+
+        /* EDIT MODAL */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 16px; padding: 28px; width: 480px; max-width: 95%; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { font-size: 18px; font-weight: 600; color: #1a1a2e; }
+        .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #888; }
+
+        /* TOAST */
+        .toast { position: fixed; bottom: 24px; right: 24px; background: #1a1a2e; color: white; padding: 12px 20px; border-radius: 10px; font-size: 14px; z-index: 999; display: none; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+        .empty-state { text-align: center; padding: 40px; color: #aaa; font-size: 14px; }
+        .link-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* STATUS BAR */
+        .status-bar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; }
+        .status-bar.ok { background: #dcfce7; color: #16a34a; }
+        .status-bar.error { background: #fee2e2; color: #dc2626; }
+        .status-bar.checking { background: #f0f0ff; color: #4f46e5; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        /* CATEGORY SELECTOR CARDS */
+        .cat-cards { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 20px; }
+        .cat-card { border: 2px solid #e8e8f0; border-radius: 12px; padding: 14px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.2s; background: white; }
+        .cat-card:hover { border-color: #4f46e5; background: #f8f8ff; }
+        .cat-card.selected { border-color: #4f46e5; background: #eef2ff; }
+        .cat-card .cat-icon { font-size: 24px; width: 44px; height: 44px; background: #eef2ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .cat-card.selected .cat-icon { background: #4f46e5; }
+        .cat-card h4 { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-bottom: 2px; }
+        .cat-card p { font-size: 12px; color: #888; }
+        .cat-card .cat-count { margin-left: auto; background: #f0f0f5; color: #666; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+        .cat-card.selected .cat-count { background: #4f46e5; color: white; }
+
+        /* BLOCK PREVIEW */
+        .block-preview { background: #f8f8ff; border: 1.5px solid #e0e0f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; display: none; }
+        .block-preview .preview-header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #4f46e5; margin-bottom: 8px; }
+        .block-preview .preview-note { font-size: 12px; color: #666; line-height: 1.6; }
+        .block-preview .preview-note span { background: #4f46e5; color: white; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+        /* STEP INDICATOR */
+        .steps { display: flex; gap: 0; margin-bottom: 24px; }
+        .step { flex: 1; text-align: center; position: relative; }
+        .step-num { width: 28px; height: 28px; border-radius: 50%; background: #e0e0f0; color: #888; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+        .step.done .step-num { background: #4f46e5; color: white; }
+        .step-label { font-size: 11px; color: #888; }
+        .step.done .step-label { color: #4f46e5; font-weight: 600; }
+        .step::after { content: ''; position: absolute; top: 14px; left: 60%; width: 80%; height: 2px; background: #e0e0f0; z-index: -1; }
+        .step:last-child::after { display: none; }
+        .step.done::after { background: #4f46e5; }
+
+        /* SETUP GUIDE */
+        .setup-guide { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .setup-guide h4 { color: #92400e; font-size: 15px; margin-bottom: 10px; }
+        .setup-guide ol { padding-left: 20px; color: #78350f; font-size: 13px; line-height: 2; }
+        .setup-guide code { background: #fef3c7; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-box">
+        <div class="login-logo">
+            <div class="logo-icon">UB</div>
+            <h2>Update Bihar</h2>
+            <p>Admin Panel Login</p>
+        </div>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="loginUser" placeholder="Enter username" onkeydown="if(event.key==='Enter') doLogin()">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter') doLogin()">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doLogin()">🔐 Login</button>
+        <div class="error-msg" id="loginError"></div>
+        <div id="serverStatus" style="margin-top:16px;text-align:center;font-size:12px;color:#aaa;">Checking server...</div>
+    </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="dashboard" id="dashboard">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo">UB</div>
+            <span>Update Bihar</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a class="nav-item active" onclick="showPage('overview')">
+                <span class="icon">📊</span> Overview
+            </a>
+            <a class="nav-item" onclick="showPage('post')">
+                <span class="icon">➕</span> Post Update
+            </a>
+            <a class="nav-item" onclick="showPage('manage')">
+                <span class="icon">📋</span> Manage Updates
+            </a>
+            <a class="nav-item" href="Updatebihar.html" target="_blank">
+                <span class="icon">🌐</span> View Site
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="admin-info">
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <div>
+                    <div class="admin-name" id="adminName">Admin</div>
+                    <div class="admin-role">Administrator</div>
+                </div>
+            </div>
+            <div class="logout-btn" onclick="doLogout()">🚪 Logout</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <!-- OVERVIEW PAGE -->
+        <div class="page active" id="page-overview">
+            <div class="page-header">
+                <h1>📊 Dashboard Overview</h1>
+                <p>Welcome back! Here's what's happening on Update Bihar.</p>
+            </div>
+            <div id="dbStatusBar" class="status-bar checking">
+                <div class="status-dot"></div>
+                <span id="dbStatusText">Checking connection...</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-num" id="stat-total">—</div>
+                    <div class="stat-label">Total Updates</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💼</div>
+                    <div class="stat-num" id="stat-jobs">—</div>
+                    <div class="stat-label">Latest Jobs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-num" id="stat-results">—</div>
+                    <div class="stat-label">Results</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🪪</div>
+                    <div class="stat-num" id="stat-admit">—</div>
+                    <div class="stat-label">Admit Cards</div>
+                </div>
+            </div>
+            <div class="table-card">
+                <div class="table-card-header">
+                    <h3>🕐 Recent Updates</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Badge</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTable"><tr><td colspan="4" class="empty-state">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- POST UPDATE PAGE -->
+        <div class="page" id="page-post">
+            <div class="page-header">
+                <h1>➕ Post New Update</h1>
+                <p>Neeche se category choose karo, phir details bharo — update site ke us block mein dikhega.</p>
+            </div>
+
+            <!-- STEP 1: CATEGORY SELECT -->
+            <div class="form-card">
+                <h3>Step 1 — Kaunse Block mein Post karna hai?</h3>
+                <div class="cat-cards">
+                    <div class="cat-card selected" id="cat-latest-jobs" onclick="selectCat('latest-jobs')">
+                        <div class="cat-icon">💼</div>
+                        <div>
+                            <h4>Latest Jobs</h4>
+                            <p>Naukri, Bharti, Vacancy</p>
+                        </div>
+                        <span class="cat-count" id="cnt-latest-jobs">0</span>
+                    </div>
+                    <div class="cat-card" id="cat-results" onclick="selectCat('results')">
+                        <div class="cat-icon">🏆</div>
+                        <div>
+                            <h4>Results</h4>
+                            <p>Exam results, Merit list</p>
+                        </div>
+                        <span class="cat-count" id="cnt-results">0</span>
+                    </div>
+                    <div class="cat-card" id="cat-admit-card" onclick="selectCat('admit-card')">
+                        <div class="cat-icon">🪪</div>
+                        <div>
+                            <h4>Admit Cards</h4>
+                            <p>Hall ticket, Call letter</p>
+                        </div>
+                        <span class="cat-count" id="cnt-admit-card">0</span>
+                    </div>
+                    <div class="cat-card" id="cat-answer-key" onclick="selectCat('answer-key')">
+                        <div class="cat-icon">🔑</div>
+                        <div>
+                            <h4>Answer Keys</h4>
+                            <p>Official answer key, OMR</p>
+                        </div>
+                        <span class="cat-count" id="cnt-answer-key">0</span>
+                    </div>
+                </div>
+
+                <!-- Block Preview -->
+                <div class="block-preview" id="blockPreview">
+                    <div class="preview-header">
+                        <span id="previewIcon">💼</span>
+                        <span id="previewTitle">Latest Jobs Block</span> mein post hoga
+                    </div>
+                    <div class="preview-note" id="previewNote"></div>
+                </div>
+            </div>
+
+            <!-- STEP 2: DETAILS -->
+            <div class="form-card">
+                <h3>Step 2 — Update Details Bharo</h3>
+                <div class="form-group">
+                    <label>Title * <span style="color:#888;font-weight:400;font-size:12px">— Jo naam site pe dikhega</span></label>
+                    <input type="text" id="postTitle" placeholder="e.g. SSC CGL 2026 Online Form">
+                    <!-- Quick fill suggestions -->
+                    <div id="quickFill" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Official Link <span style="color:#888;font-weight:400;font-size:12px">— Apply/Download URL</span></label>
+                        <input type="text" id="postLink" placeholder="https://ssc.nic.in/...">
+                    </div>
+                    <div class="form-group">
+                        <label>Badge <span style="color:#888;font-weight:400;font-size:12px">— Status tag</span></label>
+                        <select id="postBadge">
+                            <option value="new">🟢 New — Abhi aaya hai</option>
+                            <option value="hot">🔴 Hot — Bahut important</option>
+                            <option value="update">🟡 Update — Kuch badla hai</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" id="postCategory" value="latest-jobs">
+                <button class="btn btn-primary" onclick="postUpdate()" style="min-width:160px">➕ Post Update</button>
+                <span id="postFeedback" style="margin-left:12px;font-size:13px;"></span>
+            </div>
+
+            <!-- STEP 3: LIVE PREVIEW of this block -->
+            <div class="form-card">
+                <h3>Step 3 — Block ka Current Content</h3>
+                <p style="font-size:13px;color:#888;margin-bottom:16px">Is category mein abhi ye updates hain:</p>
+                <div id="liveBlockPreview" style="border:1.5px solid #e8e8f0;border-radius:10px;overflow:hidden;">
+                    <div id="liveBlockHeader" style="background:#4f46e5;color:white;padding:12px 16px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;">
+                        <span id="liveBlockIcon">💼</span> <span id="liveBlockName">Latest Jobs</span>
+                    </div>
+                    <ul id="liveBlockList" style="list-style:none;padding:0;margin:0;"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- MANAGE UPDATES PAGE -->
+        <div class="page" id="page-manage">
+            <div class="page-header">
+                <h1>📋 Manage Updates</h1>
+                <p>Edit or delete existing updates.</p>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search by title..." oninput="filterTable()">
+                <select id="filterCat" onchange="filterTable()">
+                    <option value="">All Categories</option>
+                    <option value="latest-jobs">Latest Jobs</option>
+                    <option value="results">Results</option>
+                    <option value="admit-card">Admit Card</option>
+                    <option value="answer-key">Answer Key</option>
+                </select>
+            </div>
+            <div class="table-card">
+                <div class="table-card-header">
+                    <h3>All Updates</h3>
+                    <span id="totalCount" style="font-size:13px;color:#888;"></span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Badge</th>
+                            <th>Link</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manageTable"><tr><td colspan="6" class="empty-state">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div><!-- /main-content -->
+</div><!-- /dashboard -->
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✏️ Edit Update</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <input type="hidden" id="editId">
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="editTitle">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Category</label>
+                <select id="editCategory">
+                    <option value="latest-jobs">Latest Jobs</option>
+                    <option value="results">Results</option>
+                    <option value="admit-card">Admit Card</option>
+                    <option value="answer-key">Answer Key</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Badge</label>
+                <select id="editBadge">
+                    <option value="new">New</option>
+                    <option value="hot">Hot</option>
+                    <option value="update">Update</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Link</label>
+            <input type="text" id="editLink">
+        </div>
+        <button class="btn btn-primary" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000/api';
+let token = localStorage.getItem('ub_token');
+let allUpdates = [];
+
+// ===== INIT =====
+window.onload = async () => {
+    await checkServerStatus();
+    if (token) {
+        const valid = await verifyToken();
+        if (valid) { showDashboard(); return; }
+    }
+    showLogin();
+};
+
+// ===== SERVER STATUS CHECK =====
+async function checkServerStatus() {
+    const statusEl = document.getElementById('serverStatus');
+    try {
+        const res = await fetch(`${API}/status`, { signal: AbortSignal.timeout(4000) });
+        const data = await res.json();
+        if (data.server === 'running') {
+            if (data.db === 'connected') {
+                if (statusEl) statusEl.innerHTML = '🟢 Server & Database connected';
+            } else {
+                if (statusEl) statusEl.innerHTML = '🟡 Server running but <b>Database not connected</b> — Fix MONGO_URI in .env';
+                document.getElementById('loginError').innerHTML =
+                    '⚠️ MongoDB not connected.<br>Set correct <b>MONGO_URI</b> in <b>.env</b> file and restart server.';
+            }
+        }
+    } catch {
+        if (statusEl) statusEl.innerHTML = '🔴 Server not running — Run: <b>node server.js</b>';
+        document.getElementById('loginError').innerHTML =
+            '❌ Server chal nahi raha.<br>Terminal mein run karo: <code style="background:#fee2e2;padding:2px 6px;border-radius:4px">node server.js</code>';
+    }
+}
+
+async function updateDBStatusBar() {
+    const bar = document.getElementById('dbStatusBar');
+    const txt = document.getElementById('dbStatusText');
+    try {
+        const res = await fetch(`${API}/status`);
+        const data = await res.json();
+        if (data.db === 'connected') {
+            bar.className = 'status-bar ok';
+            txt.textContent = '✅ MongoDB Connected — Database ready';
+        } else {
+            bar.className = 'status-bar error';
+            txt.innerHTML = '❌ MongoDB Disconnected — <b>.env</b> mein MONGO_URI check karo aur server restart karo';
+        }
+    } catch {
+        bar.className = 'status-bar error';
+        txt.innerHTML = '❌ Server not reachable — <b>node server.js</b> run karo';
+    }
+}
+
+async function verifyToken() {
+    try {
+        const res = await fetch(`${API}/admin/verify`, { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        if (data.valid) {
+            setAdminName(data.username);
+            return true;
+        }
+    } catch {}
+    return false;
+}
+
+// ===== LOGIN =====
+async function doLogin() {
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = '';
+    if (!username || !password) { errEl.textContent = 'Please fill all fields'; return; }
+    try {
+        const res = await fetch(`${API}/admin/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+            signal: AbortSignal.timeout(5000)
+        });
+        const data = await res.json();
+        if (res.ok) {
+            token = data.token;
+            localStorage.setItem('ub_token', token);
+            setAdminName(data.username);
+            showDashboard();
+        } else {
+            errEl.textContent = '❌ ' + (data.error || 'Login failed');
+        }
+    } catch (e) {
+        if (e.name === 'TimeoutError' || e.name === 'AbortError') {
+            errEl.innerHTML = '❌ Server respond nahi kar raha.<br>Terminal mein check karo: <code style="background:#fee2e2;padding:2px 6px;border-radius:4px">node server.js</code>';
+        } else {
+            errEl.innerHTML = '❌ Server se connect nahi ho pa raha.<br>Run karo: <code style="background:#fee2e2;padding:2px 6px;border-radius:4px">node server.js</code>';
+        }
+    }
+}
+
+function doLogout() {
+    localStorage.removeItem('ub_token');
+    token = null;
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+}
+
+function showLogin() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+}
+
+function showDashboard() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    updateDBStatusBar();
+    loadStats();
+    loadAllUpdates().then(() => {
+        updateCatCounts();
+        // init post page defaults
+        selectCat('latest-jobs');
+    });
+}
+
+function setAdminName(name) {
+    document.getElementById('adminName').textContent = name;
+    document.getElementById('adminAvatar').textContent = name[0].toUpperCase();
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+    if (name === 'manage') renderManageTable(allUpdates);
+    if (name === 'post') { updateCatCounts(); loadLiveBlockPreview('latest-jobs'); }
+}
+
+// ===== CATEGORY SELECTION =====
+const catMeta = {
+    'latest-jobs': { icon: '💼', name: 'Latest Jobs',  note: 'Yahan <span>Latest Jobs</span> block mein dikhega. SSC, Railway, Banking, Police, Teaching — koi bhi job post karo.', suggestions: ['SSC CGL 2026 Online Form', 'UP Police Constable Bharti 2026', 'Railway Group D Vacancy 2026', 'Bank PO Recruitment 2026', 'BPSC 70th Notification 2026'] },
+    'results':     { icon: '🏆', name: 'Results',      note: 'Yahan <span>Latest Results</span> block mein dikhega. Exam result, merit list, final selection list post karo.', suggestions: ['SSC CHSL Result 2026', 'UP Board 10th Result 2026', 'Railway NTPC Result 2026', 'BPSC Result 2026', 'Bihar Police Result 2026'] },
+    'admit-card':  { icon: '🪪', name: 'Admit Cards',  note: 'Yahan <span>Admit Cards</span> block mein dikhega. Hall ticket, call letter, interview letter post karo.', suggestions: ['SSC CPO Admit Card 2026', 'UPSSSC PET Admit Card 2026', 'Bank Clerk Admit Card 2026', 'BPSC Admit Card 2026', 'Railway ALP Admit Card 2026'] },
+    'answer-key':  { icon: '🔑', name: 'Answer Keys',  note: 'Yahan <span>Answer Keys</span> block mein dikhega. Official answer key, provisional key, OMR sheet post karo.', suggestions: ['SSC CGL Tier 1 Answer Key 2026', 'RRB NTPC Answer Key 2026', 'UPSC Prelims Answer Key 2026', 'BPSC Answer Key 2026', 'Bihar Police Answer Key 2026'] }
+};
+
+let selectedCat = 'latest-jobs';
+
+function selectCat(cat) {
+    selectedCat = cat;
+    document.getElementById('postCategory').value = cat;
+
+    // update card styles
+    Object.keys(catMeta).forEach(k => {
+        document.getElementById('cat-' + k).classList.toggle('selected', k === cat);
+    });
+
+    // show preview
+    const meta = catMeta[cat];
+    const preview = document.getElementById('blockPreview');
+    preview.style.display = 'block';
+    document.getElementById('previewIcon').textContent = meta.icon;
+    document.getElementById('previewTitle').textContent = meta.name + ' Block';
+    document.getElementById('previewNote').innerHTML = meta.note;
+
+    // quick fill suggestions
+    const qf = document.getElementById('quickFill');
+    qf.innerHTML = '<span style="font-size:12px;color:#888;margin-right:4px;">Quick fill:</span>' +
+        meta.suggestions.map(s =>
+            `<button onclick="document.getElementById('postTitle').value='${s}'" style="background:#f0f0ff;border:1px solid #c7d2fe;color:#4f46e5;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;">${s}</button>`
+        ).join('');
+
+    // live block preview
+    loadLiveBlockPreview(cat);
+
+    // update live block header
+    document.getElementById('liveBlockIcon').textContent = meta.icon;
+    document.getElementById('liveBlockName').textContent = meta.name;
+}
+
+function updateCatCounts() {
+    const counts = { 'latest-jobs': 0, 'results': 0, 'admit-card': 0, 'answer-key': 0 };
+    allUpdates.forEach(u => { if (counts[u.category] !== undefined) counts[u.category]++; });
+    Object.keys(counts).forEach(k => {
+        const el = document.getElementById('cnt-' + k);
+        if (el) el.textContent = counts[k];
+    });
+}
+
+async function loadLiveBlockPreview(cat) {
+    const list = document.getElementById('liveBlockList');
+    list.innerHTML = '<li style="padding:14px 16px;color:#aaa;font-size:13px;">Loading...</li>';
+    try {
+        const res = await fetch(`${API}/updates?category=${cat}`);
+        const data = await res.json();
+        if (!data.length) {
+            list.innerHTML = '<li style="padding:14px 16px;color:#aaa;font-size:13px;">Abhi koi update nahi hai is block mein.</li>';
+            return;
+        }
+        list.innerHTML = data.slice(0, 6).map(i => `
+            <li style="padding:12px 16px;border-bottom:1px solid #f0f0f5;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span style="color:#1a1a2e;font-weight:500;">${i.title}</span>
+                <span class="badge badge-${i.badge}">${i.badge.toUpperCase()}</span>
+            </li>
+        `).join('') + (data.length > 6 ? `<li style="padding:10px 16px;font-size:12px;color:#888;">...aur ${data.length - 6} updates</li>` : '');
+    } catch {
+        list.innerHTML = '<li style="padding:14px 16px;color:#f87171;font-size:13px;">⚠️ Server se load nahi ho pa raha</li>';
+    }
+}
+
+// ===== STATS =====
+async function loadStats() {
+    try {
+        const res = await fetch(`${API}/stats`, { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        document.getElementById('stat-total').textContent = data.total;
+        const catMap = {};
+        data.byCategory.forEach(c => catMap[c._id] = c.count);
+        document.getElementById('stat-jobs').textContent = catMap['latest-jobs'] || 0;
+        document.getElementById('stat-results').textContent = catMap['results'] || 0;
+        document.getElementById('stat-admit').textContent = catMap['admit-card'] || 0;
+        renderRecentTable(data.recent);
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+function renderRecentTable(items) {
+    const tb = document.getElementById('recentTable');
+    if (!items.length) { tb.innerHTML = '<tr><td colspan="4" class="empty-state">No updates yet.</td></tr>'; return; }
+    tb.innerHTML = items.map(i => `
+        <tr>
+            <td>${i.title}</td>
+            <td>${catLabel(i.category)}</td>
+            <td><span class="badge badge-${i.badge}">${i.badge.toUpperCase()}</span></td>
+            <td>${new Date(i.date).toLocaleDateString('en-IN')}</td>
+        </tr>
+    `).join('');
+}
+
+// ===== LOAD ALL UPDATES =====
+async function loadAllUpdates() {
+    try {
+        const res = await fetch(`${API}/updates`);
+        allUpdates = await res.json();
+    } catch { allUpdates = []; }
+}
+
+// ===== POST UPDATE =====
+async function postUpdate() {
+    const title    = document.getElementById('postTitle').value.trim();
+    const category = document.getElementById('postCategory').value;
+    const link     = document.getElementById('postLink').value.trim();
+    const badge    = document.getElementById('postBadge').value;
+    const feedback = document.getElementById('postFeedback');
+
+    if (!title) { showToast('❌ Title required'); return; }
+
+    feedback.textContent = 'Posting...';
+    feedback.style.color = '#888';
+
+    try {
+        const res = await fetch(`${API}/updates`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ title, category, link: link || '#', badge })
+        });
+        if (res.ok) {
+            feedback.textContent = `✅ "${title}" — ${catMeta[category].name} block mein post ho gaya!`;
+            feedback.style.color = '#16a34a';
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postLink').value = '';
+            await loadAllUpdates();
+            updateCatCounts();
+            loadStats();
+            loadLiveBlockPreview(category);
+            setTimeout(() => feedback.textContent = '', 4000);
+        } else {
+            const d = await res.json();
+            feedback.textContent = '❌ ' + d.error;
+            feedback.style.color = '#ef4444';
+        }
+    } catch {
+        feedback.innerHTML = '❌ Server se connect nahi ho pa raha. <b>node server.js</b> run karo.';
+        feedback.style.color = '#ef4444';
+    }
+}
+
+// ===== MANAGE TABLE =====
+function renderManageTable(items) {
+    const tb = document.getElementById('manageTable');
+    document.getElementById('totalCount').textContent = `${items.length} updates`;
+    if (!items.length) { tb.innerHTML = '<tr><td colspan="6" class="empty-state">No updates found.</td></tr>'; return; }
+    tb.innerHTML = items.map(i => `
+        <tr>
+            <td>${i.title}</td>
+            <td>${catLabel(i.category)}</td>
+            <td><span class="badge badge-${i.badge}">${i.badge.toUpperCase()}</span></td>
+            <td class="link-cell"><a href="${i.link}" target="_blank" style="color:#4f46e5">${i.link}</a></td>
+            <td>${new Date(i.date).toLocaleDateString('en-IN')}</td>
+            <td>
+                <div class="td-actions">
+                    <button class="btn btn-edit btn-sm" onclick="openEdit('${i._id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteUpdate('${i._id}')">🗑️</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cat = document.getElementById('filterCat').value;
+    const filtered = allUpdates.filter(i =>
+        i.title.toLowerCase().includes(q) && (!cat || i.category === cat)
+    );
+    renderManageTable(filtered);
+}
+
+// ===== DELETE =====
+async function deleteUpdate(id) {
+    if (!confirm('Delete this update?')) return;
+    try {
+        const res = await fetch(`${API}/updates/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+            showToast('🗑️ Deleted');
+            await loadAllUpdates();
+            renderManageTable(allUpdates);
+            loadStats();
+        }
+    } catch { showToast('❌ Error'); }
+}
+
+// ===== EDIT =====
+function openEdit(id) {
+    const item = allUpdates.find(i => i._id === id);
+    if (!item) return;
+    document.getElementById('editId').value = id;
+    document.getElementById('editTitle').value = item.title;
+    document.getElementById('editCategory').value = item.category;
+    document.getElementById('editBadge').value = item.badge;
+    document.getElementById('editLink').value = item.link;
+    document.getElementById('editModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('editModal').classList.remove('active');
+}
+
+async function saveEdit() {
+    const id = document.getElementById('editId').value;
+    const body = {
+        title: document.getElementById('editTitle').value.trim(),
+        category: document.getElementById('editCategory').value,
+        badge: document.getElementById('editBadge').value,
+        link: document.getElementById('editLink').value.trim() || '#'
+    };
+    if (!body.title) { showToast('❌ Title required'); return; }
+    try {
+        const res = await fetch(`${API}/updates/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            showToast('✅ Updated successfully');
+            closeModal();
+            await loadAllUpdates();
+            renderManageTable(allUpdates);
+            loadStats();
+        }
+    } catch { showToast('❌ Error'); }
+}
+
+// ===== HELPERS =====
+function catLabel(cat) {
+    const map = { 'latest-jobs': '💼 Latest Jobs', 'results': '🏆 Results', 'admit-card': '🪪 Admit Card', 'answer-key': '🔑 Answer Key' };
+    return map[cat] || cat;
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Bihar - Sarkari Exam Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #333; }
+
+        .navbar {
+            background: #fff;
+            padding: 12px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; }
+        .brand-logo {
+            background: #4f46e5; color: white; font-weight: bold;
+            font-size: 16px; width: 40px; height: 40px;
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+        }
+        .brand-name { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+        .nav-links { display: flex; gap: 5px; align-items: center; }
+        .nav-links a {
+            text-decoration: none; color: #555; padding: 8px 14px;
+            border-radius: 8px; font-size: 14px; font-weight: 500; transition: all 0.2s; cursor: pointer;
+        }
+        .nav-links a:hover { background: #f0f0ff; color: #4f46e5; }
+        .btn-admin { background: #4f46e5; color: white !important; padding: 9px 18px !important; border-radius: 8px; }
+        .btn-admin:hover { background: #3730a3 !important; }
+
+        .hero {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white; text-align: center; padding: 50px 20px 40px;
+        }
+        .hero h1 { font-size: 32px; margin-bottom: 8px; }
+        .hero p { font-size: 16px; opacity: 0.85; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        .section-title { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+        .section-sub { font-size: 14px; color: #888; margin-bottom: 24px; }
+
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 16px; margin-bottom: 40px;
+        }
+        @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: #fff; border-radius: 14px; padding: 20px;
+            display: flex; align-items: center; gap: 16px;
+            cursor: pointer; border: 1.5px solid #e8e8f0;
+            transition: all 0.25s; text-decoration: none; color: inherit;
+        }
+        .card:hover {
+            border-color: #4f46e5;
+            box-shadow: 0 4px 20px rgba(79,70,229,0.12);
+            transform: translateY(-2px);
+        }
+        .card-icon {
+            background: #eef2ff; border-radius: 12px;
+            width: 52px; height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; font-size: 22px;
+        }
+        .card-info h3 { font-size: 16px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+        .card-info p { font-size: 13px; color: #888; }
+
+        .update-block {
+            background: #fff; border-radius: 14px;
+            border: 1.5px solid #e8e8f0; overflow: hidden; margin-bottom: 30px;
+        }
+        .update-block-header {
+            background: #4f46e5; color: white; padding: 14px 20px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 16px; font-weight: 600;
+        }
+        .update-block-header span { font-size: 20px; }
+        .update-list { list-style: none; padding: 0; }
+        .update-list li {
+            padding: 13px 20px; border-bottom: 1px solid #f0f0f5;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 14px; transition: background 0.15s;
+        }
+        .update-list li:last-child { border-bottom: none; }
+        .update-list li:hover { background: #f8f8ff; }
+        .update-list li a { color: #1a1a2e; text-decoration: none; font-weight: 500; }
+        .update-list li a:hover { color: #4f46e5; }
+
+        .badge {
+            font-size: 11px; padding: 3px 9px; border-radius: 20px;
+            font-weight: 600; white-space: nowrap;
+        }
+        .badge-new { background: #dcfce7; color: #16a34a; }
+        .badge-hot { background: #fee2e2; color: #dc2626; }
+        .badge-update { background: #fef9c3; color: #ca8a04; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5); z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 16px; padding: 32px; width: 360px; max-width: 90%; }
+        .modal h2 { font-size: 20px; margin-bottom: 20px; color: #1a1a2e; }
+        .modal-close { float: right; background: none; border: none; font-size: 20px; cursor: pointer; color: #888; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 5px; }
+        .form-group input {
+            width: 100%; padding: 10px 12px; border: 1.5px solid #e0e0e8;
+            border-radius: 8px; font-size: 14px; outline: none; transition: border 0.2s;
+        }
+        .form-group input:focus { border-color: #4f46e5; }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: #4f46e5; color: white; }
+        .btn-primary:hover { background: #3730a3; }
+
+        footer { background: #1a1a2e; color: #aaa; text-align: center; padding: 20px; font-size: 13px; }
+        footer a { color: #818cf8; text-decoration: none; }
+
+        .toast {
+            position: fixed; bottom: 24px; right: 24px;
+            background: #1a1a2e; color: white; padding: 12px 20px;
+            border-radius: 10px; font-size: 14px; z-index: 999;
+            display: none; animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+        .loading { text-align: center; padding: 20px; color: #aaa; font-size: 14px; }
+
+        /* ===== IMAGE EDITOR ===== */
+        .editor-block {
+            background: #fff; border-radius: 14px;
+            border: 1.5px solid #e8e8f0; overflow: hidden; margin-bottom: 30px;
+        }
+        .editor-header {
+            background: #4f46e5; color: white; padding: 14px 20px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 16px; font-weight: 600;
+        }
+        .editor-body { padding: 24px; }
+
+        .editor-upload-area {
+            border: 2px dashed #c7d2fe; border-radius: 12px;
+            padding: 32px; text-align: center; cursor: pointer;
+            transition: all 0.2s; background: #f8f8ff; margin-bottom: 20px;
+        }
+        .editor-upload-area:hover { border-color: #4f46e5; background: #eef2ff; }
+        .editor-upload-area input { display: none; }
+        .editor-upload-area .upload-icon { font-size: 36px; margin-bottom: 8px; }
+        .editor-upload-area p { font-size: 14px; color: #888; }
+        .editor-upload-area span { font-size: 13px; color: #4f46e5; font-weight: 600; }
+
+        .editor-canvas-wrap {
+            display: none; text-align: center; margin-bottom: 20px;
+            background: #f0f2f5; border-radius: 10px; padding: 12px;
+        }
+        #editorCanvas {
+            max-width: 100%; border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .editor-section { margin-bottom: 20px; }
+        .editor-section-title {
+            font-size: 13px; font-weight: 700; color: #555;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+        }
+
+        .slider-group { margin-bottom: 12px; }
+        .slider-group label {
+            display: flex; justify-content: space-between;
+            font-size: 13px; color: #555; font-weight: 500; margin-bottom: 6px;
+        }
+        .slider-group label span { color: #4f46e5; font-weight: 700; }
+        input[type="range"] {
+            width: 100%; height: 6px; border-radius: 3px;
+            appearance: none; background: #e0e0f0; outline: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none; width: 18px; height: 18px;
+            border-radius: 50%; background: #4f46e5; cursor: pointer;
+            box-shadow: 0 2px 6px rgba(79,70,229,0.4);
+        }
+
+        .filter-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+        .filter-btn {
+            padding: 7px 14px; border: 1.5px solid #e0e0e8; border-radius: 8px;
+            font-size: 13px; font-weight: 500; cursor: pointer; background: white;
+            color: #555; transition: all 0.2s;
+        }
+        .filter-btn:hover, .filter-btn.active { background: #4f46e5; color: white; border-color: #4f46e5; }
+
+        .editor-inputs-row {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+        }
+        .editor-input-group { display: flex; flex-direction: column; gap: 4px; }
+        .editor-input-group label { font-size: 12px; color: #888; font-weight: 600; }
+        .editor-input-group input[type="number"],
+        .editor-input-group input[type="text"] {
+            padding: 8px 10px; border: 1.5px solid #e0e0e8; border-radius: 8px;
+            font-size: 13px; outline: none; width: 110px; transition: border 0.2s;
+        }
+        .editor-input-group input[type="text"] { width: 200px; }
+        .editor-input-group input:focus { border-color: #4f46e5; }
+
+        .editor-action-btn {
+            padding: 8px 16px; border: none; border-radius: 8px;
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .eab-purple { background: #4f46e5; color: white; }
+        .eab-purple:hover { background: #3730a3; }
+        .eab-red { background: #ef4444; color: white; }
+        .eab-red:hover { background: #dc2626; }
+        .eab-green { background: #22c55e; color: white; }
+        .eab-green:hover { background: #16a34a; }
+        .eab-gray { background: #6b7280; color: white; }
+        .eab-gray:hover { background: #4b5563; }
+
+        .editor-bottom-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f5; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-brand">
+        <div class="brand-logo">UB</div>
+        <span class="brand-name">Update Bihar</span>
+    </div>
+    <div class="nav-links">
+        <a onclick="scrollTop()">Home</a>
+        <a onclick="scrollTo('block-results')">Results</a>
+        <a onclick="scrollTo('block-admit-card')">Admit Cards</a>
+        <a onclick="scrollTo('block-answer-key')">Exam Updates</a>
+        <a onclick="scrollTo('image-editor-block')">🖼️ Image Editor</a>
+        <a class="btn-admin" href="admin.html">⚙️ Admin Panel</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <h1>🎓 Update Bihar</h1>
+    <p>Bihar & All India Sarkari Exam Updates - Jobs, Results, Admit Cards</p>
+</div>
+
+<div class="container">
+
+    <div class="section-title">Exam Categories</div>
+    <div class="section-sub">Browse updates by category</div>
+
+    <div class="cards-grid">
+        <a class="card" onclick="scrollTo('block-latest-jobs')">
+            <div class="card-icon">💼</div>
+            <div class="card-info"><h3>SSC Exams</h3><p>View all updates</p></div>
+        </a>
+        <a class="card" onclick="scrollTo('block-latest-jobs')">
+            <div class="card-icon">🏦</div>
+            <div class="card-info"><h3>Banking Jobs</h3><p>View all updates</p></div>
+        </a>
+        <a class="card" onclick="scrollTo('block-latest-jobs')">
+            <div class="card-icon">🚆</div>
+            <div class="card-info"><h3>Railway Jobs</h3><p>View all updates</p></div>
+        </a>
+        <a class="card" onclick="scrollTo('block-results')">
+            <div class="card-icon">📍</div>
+            <div class="card-info"><h3>State Exams</h3><p>View all updates</p></div>
+        </a>
+        <a class="card" onclick="scrollTo('block-latest-jobs')">
+            <div class="card-icon">🛡️</div>
+            <div class="card-info"><h3>Police & Defence</h3><p>View all updates</p></div>
+        </a>
+        <a class="card" onclick="scrollTo('block-latest-jobs')">
+            <div class="card-icon">📖</div>
+            <div class="card-info"><h3>Teaching Jobs</h3><p>View all updates</p></div>
+        </a>
+    </div>
+
+    <div class="update-block" id="block-latest-jobs">
+        <div class="update-block-header"><span>💼</span> Latest Jobs</div>
+        <ul class="update-list" id="list-latest-jobs"><li class="loading">Loading...</li></ul>
+    </div>
+
+    <div class="update-block" id="block-results">
+        <div class="update-block-header"><span>🏆</span> Latest Results</div>
+        <ul class="update-list" id="list-results"><li class="loading">Loading...</li></ul>
+    </div>
+
+    <div class="update-block" id="block-admit-card">
+        <div class="update-block-header"><span>🪪</span> Admit Cards</div>
+        <ul class="update-list" id="list-admit-card"><li class="loading">Loading...</li></ul>
+    </div>
+
+    <div class="update-block" id="block-answer-key">
+        <div class="update-block-header"><span>🔑</span> Answer Keys</div>
+        <ul class="update-list" id="list-answer-key"><li class="loading">Loading...</li></ul>
+    </div>
+
+    <!-- ===== IMAGE EDITOR BLOCK ===== -->
+    <div class="editor-block" id="image-editor-block">
+        <div class="editor-header"><span>🖼️</span> Advanced Image Editor</div>
+        <div class="editor-body">
+
+            <!-- UPLOAD -->
+            <div class="editor-upload-area" onclick="document.getElementById('imgUpload').click()" id="uploadArea">
+                <input type="file" id="imgUpload" accept="image/*">
+                <div class="upload-icon">📁</div>
+                <p>Image upload karne ke liye click karo</p>
+                <span>JPG, PNG, WEBP supported</span>
+            </div>
+
+            <!-- CANVAS -->
+            <div class="editor-canvas-wrap" id="canvasWrap">
+                <canvas id="editorCanvas"></canvas>
+            </div>
+
+            <!-- ADJUSTMENTS -->
+            <div class="editor-section" id="editorControls" style="display:none">
+
+                <div class="editor-section-title">🎨 Adjustments</div>
+                <div class="slider-group">
+                    <label>Brightness <span id="brightnessVal">0</span></label>
+                    <input type="range" id="brightness" min="-150" max="150" value="0" oninput="applyFilters()">
+                </div>
+                <div class="slider-group">
+                    <label>Contrast <span id="contrastVal">0</span></label>
+                    <input type="range" id="contrast" min="-150" max="150" value="0" oninput="applyFilters()">
+                </div>
+                <div class="slider-group">
+                    <label>Saturation <span id="saturationVal">0</span></label>
+                    <input type="range" id="saturation" min="-150" max="150" value="0" oninput="applyFilters()">
+                </div>
+                <div class="slider-group">
+                    <label>Blur <span id="blurVal">0</span></label>
+                    <input type="range" id="blur" min="0" max="20" value="0" oninput="applyFilters()">
+                </div>
+
+                <!-- FILTERS -->
+                <div class="editor-section-title" style="margin-top:20px">✨ Filters</div>
+                <div class="filter-btns">
+                    <button class="filter-btn active" onclick="setFilter('none',this)">Normal</button>
+                    <button class="filter-btn" onclick="setFilter('grayscale',this)">Grayscale</button>
+                    <button class="filter-btn" onclick="setFilter('sepia',this)">Sepia</button>
+                    <button class="filter-btn" onclick="setFilter('invert',this)">Invert</button>
+                    <button class="filter-btn" onclick="setFilter('warm',this)">Warm</button>
+                    <button class="filter-btn" onclick="setFilter('cool',this)">Cool</button>
+                </div>
+
+                <!-- RESIZE -->
+                <div class="editor-section-title" style="margin-top:20px">📐 Resize Image</div>
+                <div class="editor-inputs-row">
+                    <div class="editor-input-group">
+                        <label>Width (px)</label>
+                        <input type="number" id="resizeW" placeholder="Enter width">
+                    </div>
+                    <div class="editor-input-group">
+                        <label>Height (px)</label>
+                        <input type="number" id="resizeH" placeholder="Enter height">
+                    </div>
+                    <button class="editor-action-btn eab-purple" onclick="resizeImage()">Resize</button>
+                </div>
+
+                <!-- CROP -->
+                <div class="editor-section-title" style="margin-top:20px">✂️ Crop Image</div>
+                <div class="editor-inputs-row">
+                    <div class="editor-input-group">
+                        <label>X</label>
+                        <input type="number" id="cropX" placeholder="Start X">
+                    </div>
+                    <div class="editor-input-group">
+                        <label>Y</label>
+                        <input type="number" id="cropY" placeholder="Start Y">
+                    </div>
+                    <div class="editor-input-group">
+                        <label>Width</label>
+                        <input type="number" id="cropW" placeholder="Width">
+                    </div>
+                    <div class="editor-input-group">
+                        <label>Height</label>
+                        <input type="number" id="cropH" placeholder="Height">
+                    </div>
+                    <button class="editor-action-btn eab-purple" onclick="cropImage()">Crop</button>
+                </div>
+
+                <!-- ROTATE & FLIP -->
+                <div class="editor-section-title" style="margin-top:20px">🔄 Rotate & Flip</div>
+                <div class="editor-inputs-row">
+                    <button class="editor-action-btn eab-gray" onclick="rotateImage(-90)">↺ Rotate Left</button>
+                    <button class="editor-action-btn eab-gray" onclick="rotateImage(90)">↻ Rotate Right</button>
+                    <button class="editor-action-btn eab-gray" onclick="flipImage('h')">↔ Flip H</button>
+                    <button class="editor-action-btn eab-gray" onclick="flipImage('v')">↕ Flip V</button>
+                </div>
+
+                <!-- ADD TEXT -->
+                <div class="editor-section-title" style="margin-top:20px">✍️ Add Text</div>
+                <div class="editor-inputs-row">
+                    <div class="editor-input-group">
+                        <label>Text</label>
+                        <input type="text" id="textInput" placeholder="Enter text here...">
+                    </div>
+                    <div class="editor-input-group">
+                        <label>Size</label>
+                        <input type="number" id="textSize" value="32" style="width:80px">
+                    </div>
+                    <div class="editor-input-group">
+                        <label>Color</label>
+                        <input type="color" id="textColor" value="#ffffff" style="width:50px;height:38px;padding:2px;border-radius:8px;border:1.5px solid #e0e0e8;cursor:pointer;">
+                    </div>
+                    <button class="editor-action-btn eab-purple" onclick="addText()">Add Text</button>
+                </div>
+
+                <!-- BOTTOM ACTIONS -->
+                <div class="editor-bottom-btns">
+                    <button class="editor-action-btn eab-gray" onclick="resetImage()">🔄 Reset</button>
+                    <button class="editor-action-btn eab-green" onclick="downloadImage()">⬇️ Download PNG</button>
+                    <button class="editor-action-btn eab-red" onclick="downloadImage('jpeg')">⬇️ Download JPG</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Update Bihar | <a href="#">updatebihar.com</a> | All Rights Reserved
+    &nbsp;|&nbsp; <a href="admin.html">Admin Panel</a>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+async function loadCategory(cat) {
+    const el = document.getElementById('list-' + cat);
+    try {
+        const res = await fetch(`${API}/updates?category=${cat}`);
+        const data = await res.json();
+        if (!data.length) {
+            el.innerHTML = '<li style="color:#aaa;padding:16px 20px;">No updates yet.</li>';
+            return;
+        }
+        el.innerHTML = data.map(item => `
+            <li>
+                <a href="${item.link || '#'}" target="_blank">${item.title}</a>
+                <span class="badge badge-${item.badge}">${item.badge.toUpperCase()}</span>
+            </li>
+        `).join('');
+    } catch {
+        el.innerHTML = '<li style="color:#f87171;padding:16px 20px;">⚠️ Server se connect nahi ho pa raha.</li>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    ['latest-jobs','results','admit-card','answer-key'].forEach(loadCategory);
+});
+
+function scrollTo(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ===== IMAGE EDITOR =====
+const canvas = document.getElementById('editorCanvas');
+const ctx = canvas.getContext('2d');
+let originalImage = null;
+let currentFilter = 'none';
+let rotation = 0;
+let flipH = false, flipV = false;
+
+document.getElementById('imgUpload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            originalImage = new Image();
+            originalImage.src = ev.target.result;
+            originalImage.onload = () => applyFilters();
+            document.getElementById('canvasWrap').style.display = 'block';
+            document.getElementById('editorControls').style.display = 'block';
+            document.getElementById('uploadArea').style.display = 'none';
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+function applyFilters() {
+    if (!originalImage) return;
+    const b = parseInt(document.getElementById('brightness').value);
+    const c = parseInt(document.getElementById('contrast').value);
+    const s = parseInt(document.getElementById('saturation').value);
+    const bl = parseInt(document.getElementById('blur').value);
+
+    document.getElementById('brightnessVal').textContent = b;
+    document.getElementById('contrastVal').textContent = c;
+    document.getElementById('saturationVal').textContent = s;
+    document.getElementById('blurVal').textContent = bl;
+
+    canvas.width = originalImage.width;
+    canvas.height = originalImage.height;
+
+    ctx.save();
+    ctx.filter = `brightness(${100 + b}%) contrast(${100 + c}%) saturate(${100 + s}%) blur(${bl}px)`;
+    ctx.drawImage(originalImage, 0, 0);
+    ctx.restore();
+
+    // apply color filter on top
+    applyColorFilter(currentFilter);
+}
+
+function applyColorFilter(filter) {
+    if (filter === 'none') return;
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i+1], b = d[i+2];
+        if (filter === 'grayscale') {
+            const avg = (r + g + b) / 3;
+            d[i] = d[i+1] = d[i+2] = avg;
+        } else if (filter === 'sepia') {
+            d[i]   = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+            d[i+1] = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
+            d[i+2] = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+        } else if (filter === 'invert') {
+            d[i] = 255 - r; d[i+1] = 255 - g; d[i+2] = 255 - b;
+        } else if (filter === 'warm') {
+            d[i]   = Math.min(255, r + 30);
+            d[i+1] = Math.min(255, g + 10);
+            d[i+2] = Math.max(0,   b - 20);
+        } else if (filter === 'cool') {
+            d[i]   = Math.max(0,   r - 20);
+            d[i+1] = Math.min(255, g + 10);
+            d[i+2] = Math.min(255, b + 30);
+        }
+    }
+    ctx.putImageData(imgData, 0, 0);
+}
+
+function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+}
+
+function resizeImage() {
+    const w = parseInt(document.getElementById('resizeW').value);
+    const h = parseInt(document.getElementById('resizeH').value);
+    if (!w || !h || w <= 0 || h <= 0) { alert('Valid width aur height enter karo'); return; }
+    const tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    tmp.getContext('2d').drawImage(canvas, 0, 0, w, h);
+    canvas.width = w; canvas.height = h;
+    ctx.drawImage(tmp, 0, 0);
+    // update original for further edits
+    const newSrc = canvas.toDataURL();
+    originalImage = new Image();
+    originalImage.src = newSrc;
+}
+
+function cropImage() {
+    const x = parseInt(document.getElementById('cropX').value) || 0;
+    const y = parseInt(document.getElementById('cropY').value) || 0;
+    const w = parseInt(document.getElementById('cropW').value);
+    const h = parseInt(document.getElementById('cropH').value);
+    if (!w || !h || w <= 0 || h <= 0) { alert('Valid crop values enter karo'); return; }
+    const imgData = ctx.getImageData(x, y, w, h);
+    canvas.width = w; canvas.height = h;
+    ctx.putImageData(imgData, 0, 0);
+    const newSrc = canvas.toDataURL();
+    originalImage = new Image();
+    originalImage.src = newSrc;
+}
+
+function rotateImage(deg) {
+    const tmp = document.createElement('canvas');
+    const isVertical = deg === 90 || deg === -90;
+    tmp.width  = isVertical ? canvas.height : canvas.width;
+    tmp.height = isVertical ? canvas.width  : canvas.height;
+    const tc = tmp.getContext('2d');
+    tc.translate(tmp.width / 2, tmp.height / 2);
+    tc.rotate((deg * Math.PI) / 180);
+    tc.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+    canvas.width = tmp.width; canvas.height = tmp.height;
+    ctx.drawImage(tmp, 0, 0);
+    const newSrc = canvas.toDataURL();
+    originalImage = new Image();
+    originalImage.src = newSrc;
+}
+
+function flipImage(dir) {
+    const tmp = document.createElement('canvas');
+    tmp.width = canvas.width; tmp.height = canvas.height;
+    const tc = tmp.getContext('2d');
+    if (dir === 'h') { tc.translate(canvas.width, 0); tc.scale(-1, 1); }
+    else             { tc.translate(0, canvas.height); tc.scale(1, -1); }
+    tc.drawImage(canvas, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(tmp, 0, 0);
+    const newSrc = canvas.toDataURL();
+    originalImage = new Image();
+    originalImage.src = newSrc;
+}
+
+function addText() {
+    const text = document.getElementById('textInput').value.trim();
+    if (!text) { alert('Text enter karo'); return; }
+    const size  = parseInt(document.getElementById('textSize').value) || 32;
+    const color = document.getElementById('textColor').value;
+    ctx.font = `bold ${size}px Segoe UI, Arial`;
+    ctx.fillStyle = color;
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.lineWidth = 2;
+    ctx.strokeText(text, 20, canvas.height - 30);
+    ctx.fillText(text, 20, canvas.height - 30);
+}
+
+function resetImage() {
+    if (!originalImage) return;
+    // reset sliders
+    ['brightness','contrast','saturation','blur'].forEach(id => {
+        document.getElementById(id).value = id === 'blur' ? 0 : 0;
+    });
+    ['brightnessVal','contrastVal','saturationVal','blurVal'].forEach(id => {
+        document.getElementById(id).textContent = '0';
+    });
+    currentFilter = 'none';
+    document.querySelectorAll('.filter-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+    canvas.width = originalImage.width;
+    canvas.height = originalImage.height;
+    ctx.drawImage(originalImage, 0, 0);
+}
+
+function downloadImage(fmt = 'png') {
+    const link = document.createElement('a');
+    link.download = `updatebihar-edited.${fmt}`;
+    link.href = canvas.toDataURL(fmt === 'jpeg' ? 'image/jpeg' : 'image/png', 0.95);
+    link.click();
+}
+</script>
+</body>
+</html>
